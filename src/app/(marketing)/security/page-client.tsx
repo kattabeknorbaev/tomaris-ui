@@ -111,15 +111,15 @@ export default function SecurityPage() {
                 <h2 className="text-xl font-bold">{t.security.dataHandling}</h2>
                 <div className="mt-4 space-y-4 text-sm text-muted-foreground">
                   <p>
-                    <strong className="text-foreground">{t.security.collectionLabel}:</strong>{" "}
+                    <strong className="text-foreground">{t.security.collectionLabel}</strong>{" "}
                     {t.security.collection}
                   </p>
                   <p>
-                    <strong className="text-foreground">{t.security.processingLabel}:</strong>{" "}
+                    <strong className="text-foreground">{t.security.processingLabel}</strong>{" "}
                     {t.security.processing}
                   </p>
                   <p>
-                    <strong className="text-foreground">{t.security.retentionLabel}:</strong>{" "}
+                    <strong className="text-foreground">{t.security.retentionLabel}</strong>{" "}
                     {t.security.retention}
                   </p>
                 </div>

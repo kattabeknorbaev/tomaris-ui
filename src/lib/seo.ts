@@ -15,8 +15,6 @@ const SAME_AS = [
 ];
 
 // Organization + WebSite structured data, injected once in the root layout.
-// Drives Google's entity understanding (knowledge panel eligibility) and the
-// sitelinks search box.
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -29,7 +27,7 @@ export function organizationJsonLd() {
         url: SITE_URL,
         logo: `${SITE_URL}/logo.png`,
         description:
-          "Tomaris builds the first world-class AI model native to the Uzbek language, culture, and context.",
+          "Ask questions, draft replies and read documents in Uzbek, Russian or English.",
         foundingDate: "2025",
         founders: [
           { "@type": "Person", name: "Kattabek Norbayev" },
@@ -45,43 +43,7 @@ export function organizationJsonLd() {
         name: SITE_NAME,
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: ["uz", "ru", "en"],
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${SITE_URL}/blog?q={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
-        },
       },
     ],
-  };
-}
-
-// Per-article structured data for blog posts (rich-result eligibility).
-export function articleJsonLd(post: {
-  slug: string;
-  title: string;
-  excerpt: string;
-  date: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "@id": `${SITE_URL}/blog/${post.slug}#article`,
-    headline: post.title,
-    description: post.excerpt,
-    url: `${SITE_URL}/blog/${post.slug}`,
-    datePublished: new Date(post.date).toISOString(),
-    dateModified: new Date(post.date).toISOString(),
-    inLanguage: "en",
-    image: `${SITE_URL}/opengraph-image`,
-    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
-    },
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/blog/${post.slug}` },
   };
 }

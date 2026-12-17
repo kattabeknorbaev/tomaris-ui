@@ -22,10 +22,9 @@ export function Navbar() {
     { href: "/#features", label: t.nav.features },
     { href: "/enterprise", label: t.nav.enterprise },
     { href: "/api", label: t.nav.api },
-    { href: "/pricing", label: t.nav.pricing },
-    { href: "/about", label: t.nav.about },
-    { href: "/blog", label: t.nav.blog },
-    { href: "/contact", label: t.nav.contact },
+    { href: "https://tomaris.ai/about", label: t.nav.about },
+    { href: "https://tomaris.ai/blog", label: t.nav.blog },
+    { href: "https://tomaris.ai/contact", label: t.nav.contact },
   ];
 
   return (

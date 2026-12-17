@@ -7,10 +7,8 @@ import {
   MessagesSquare,
   CalendarDays,
   CreditCard,
-  ArrowUpRight,
   LogOut,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/components/shared/i18n-provider";
@@ -41,11 +39,11 @@ export default function ProfilePage() {
   };
 
   const email = session?.user?.email ?? "";
-  const name = session?.user?.name || email.split("@")[0] || "—";
+  const name = session?.user?.name || email.split("@")[0] || "…";
   const initial = (name || email || "U").charAt(0).toUpperCase();
   const memberSince = session?.user?.createdAt
     ? new Date(session.user.createdAt).toLocaleDateString()
-    : "—";
+    : "…";
   const totalMessages = chats.reduce((n, c) => n + c.messages.length, 0);
 
   const stats = [
@@ -80,10 +78,6 @@ export default function ProfilePage() {
                 {t.profilePage.freePlan}
               </span>
             </div>
-            <Link href="/pricing" className="t-btn-primary h-10 shrink-0 px-4 text-[14px]">
-              {t.profilePage.upgrade}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
         </motion.div>
 
@@ -104,12 +98,6 @@ export default function ProfilePage() {
           <div className="py-8 text-center">
             <CreditCard className="mx-auto h-7 w-7 text-mute" />
             <p className="mt-3 text-[14px] text-mute">{t.profilePage.noBilling}</p>
-            <Link
-              href="/pricing"
-              className="mt-3 inline-block text-[14px] text-ink underline decoration-ink/30 underline-offset-[3px] transition-colors hover:decoration-ink"
-            >
-              {t.profilePage.viewPlans} →
-            </Link>
           </div>
         </motion.div>
 
