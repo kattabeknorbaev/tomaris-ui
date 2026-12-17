@@ -96,7 +96,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     router.push("/app");
   };
 
-  const inputClass = "t-input pl-10";
+  const inputClass = "t-input pl-10 text-base";
   const primaryBtnClass = "t-btn-primary h-11 w-full text-[15px]";
   const labelClass = "t-label mb-2 block text-[12px]";
 
@@ -104,14 +104,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <AuthLayout>
       {step === "email" ? (
         <>
-          <h1 className="text-[clamp(30px,3.2vw,40px)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+          <h1 className="text-[clamp(30px,3.2vw,40px)] text-center font-medium leading-[1.1] tracking-[-0.045em] text-ink">
             {isSignup ? t.auth.createAccount : t.auth.welcomeBack}
           </h1>
-          <p className="mt-3 text-[16px] leading-[1.5] text-mute">
+          <p className="mt-3 text-center text-[16px] leading-[1.5] text-body">
             {isSignup ? t.auth.signupOtpSubtitle : t.auth.loginOtpSubtitle}
           </p>
 
-          <form className="t-card mt-8 space-y-4 p-6" onSubmit={sendCode} noValidate>
+          <form className="mt-7 space-y-4" onSubmit={sendCode} noValidate>
             <div>
               <label htmlFor="auth-email" className={labelClass}>
                 {t.common.email}
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               </div>
             </div>
 
-            {error && <p className="text-[13px] text-error">{error}</p>}
+            {error && <p role="alert" className="text-[13px] text-error">{error}</p>}
 
             <button type="submit" disabled={loading} className={primaryBtnClass}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -180,14 +180,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </>
       ) : (
         <>
-          <h1 className="text-[clamp(30px,3.2vw,40px)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+          <h1 className="text-[clamp(30px,3.2vw,40px)] text-center font-medium leading-[1.1] tracking-[-0.045em] text-ink">
             {t.auth.checkEmail}
           </h1>
-          <p className="mt-3 text-[16px] leading-[1.5] text-mute">
-            {t.auth.codeSentTo} <span className="text-ink">{email}</span>
+          <p className="mt-3 text-center text-[16px] leading-[1.5] text-body">
+            {t.auth.codeSentTo} <span className="text-ink [overflow-wrap:anywhere]">{email}</span>
           </p>
 
-          <form className="t-card mt-8 space-y-4 p-6" onSubmit={verifyCode} noValidate>
+          <form className="mt-7 space-y-4" onSubmit={verifyCode} noValidate>
             <div>
               <label htmlFor="auth-otp" className={labelClass}>
                 {t.auth.verificationCode}
@@ -209,7 +209,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               </div>
             </div>
 
-            {error && <p className="text-[13px] text-error">{error}</p>}
+            {error && <p role="alert" className="text-[13px] text-error">{error}</p>}
 
             <button type="submit" disabled={loading} className={primaryBtnClass}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

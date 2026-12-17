@@ -135,3 +135,73 @@
 .start { overflow-y: auto; }
 .start > header { flex: none; }
 .start .welcome { flex: none; }
+
+.access {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 40%, var(--surface-2), transparent 52%), var(--canvas);
+}
+
+.notice, .notice > div, .notice :is(button, a) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.notice {
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 6px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.notice span { padding-block: 6px; }
+.notice > div { column-gap: 18px; }
+.notice :is(button, a) {
+  gap: 6px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.notice :is(button, a):hover { text-decoration: underline; text-underline-offset: 4px; }
+.notice button:disabled { opacity: .65; cursor: wait; }
+
+.composer {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 180ms, box-shadow 240ms;
+}
+.composer:focus-within, .composer[data-streaming=true] {
+  box-shadow: inset 0 1px 0 var(--specular), 0 0 0 4px color-mix(in srgb, var(--ink) 3%, transparent),
+              0 10px 50px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.composer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 16%;
+  width: 34%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ink), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms, transform 500ms var(--ease-enter);
+}
+.composer:focus-within::before { opacity: .52; }
+.composer:has(textarea:not(:placeholder-shown))::before { transform: translateX(100%); }
+.composer[data-streaming=true]::before { opacity: .72; }
+@media (prefers-reduced-motion: no-preference) {
+  .composer[data-streaming=true]::before { animation: sweep 2.4s ease-in-out infinite alternate; }
+  .notice button:disabled svg { animation: spin .85s linear infinite; }
+}
+@keyframes sweep { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .composer, .composer::before { transition: none; }
+}
