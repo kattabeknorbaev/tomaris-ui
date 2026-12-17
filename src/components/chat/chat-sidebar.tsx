@@ -123,8 +123,8 @@ export function ChatSidebar() {
 
       {sidebarOpen && <div className="fixed inset-0 z-30 bg-black/50 backdrop-blur-[2px] md:hidden" onClick={toggleSidebar} aria-hidden="true" />}
 
-      <aside className={cn("t-panel fixed inset-y-0 left-0 z-40 flex w-[272px] max-w-[85vw] flex-col rounded-r-2xl border-l-0 transition-transform duration-200 md:relative md:z-20 md:my-3 md:ml-3 md:max-w-none md:rounded-2xl md:border-l md:transition-none", sidebarOpen ? "translate-x-0" : "-translate-x-full md:hidden")}>
-        <div className="flex h-14 shrink-0 items-center justify-between pl-4 pr-2.5">
+      <aside inert={!sidebarOpen} className={cn("fixed inset-y-0 left-0 z-40 flex w-[264px] max-w-[85vw] flex-col overflow-y-auto border-r border-hairline bg-surface-1 transition-transform duration-200 md:relative md:z-20 md:max-w-none md:transition-none", sidebarOpen ? "translate-x-0" : "-translate-x-full md:hidden")}>
+        <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
           <a href={homeHref} className="flex min-h-11 items-center">
             <TomarisLockup />
           </a>
@@ -134,14 +134,14 @@ export function ChatSidebar() {
         </div>
 
         <div className="shrink-0 px-3 pb-2">
-          <button onClick={handleNewChat} className="t-btn-primary h-10 w-full text-[13.5px]">
+          <button onClick={handleNewChat} className="t-btn-secondary h-11 w-full justify-start gap-2.5 rounded-[10px] px-3 text-sm">
             <Plus className="h-4 w-4" />{t.chat.newChat}
           </button>
         </div>
 
         {chats.length > 0 && (
           <div className="shrink-0 px-3 pb-1">
-            <div className="flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-ink/[0.03] px-3 transition-colors duration-150 focus-within:border-ink/25 focus-within:bg-ink/[0.05]">
+            <div className="flex h-10 items-center gap-2.5 rounded-[10px] border border-transparent px-3 transition-colors duration-150 focus-within:border-ink/25 focus-within:bg-ink/[0.05]">
               <Search className="h-3.5 w-3.5 shrink-0 text-mute" />
               <input
                 ref={searchRef}
@@ -155,7 +155,7 @@ export function ChatSidebar() {
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-3">
+        <div className="min-h-24 flex-1 overflow-y-auto px-3">
           <div className="px-3 pb-2 pt-4">
             <span className="t-label">{t.chat.history}</span>
           </div>

@@ -8,6 +8,7 @@ import { useChatStore } from "@/stores/chat-store";
 import { useI18n } from "@/components/shared/i18n-provider";
 import { extractFileText, fileKind, MAX_CHARS_TOTAL } from "@/lib/file-extract";
 import { toast } from "sonner";
+import styles from "./chat.module.css";
 
 interface Attachment {
   id: string;
@@ -326,7 +327,7 @@ export function ChatInput() {
   }, []);
 
   return (
-    <div className="shrink-0 px-4 pb-5 pt-2 md:px-6">
+    <div className={styles.dock}>
       <div className="mx-auto max-w-[46rem]">
         {/* API status indicator */}
         {apiStatus === "error" && (
@@ -369,7 +370,7 @@ export function ChatInput() {
           </div>
         )}
 
-        <div className="t-panel flex items-end gap-1.5 rounded-[22px] p-2 transition-[border-color] duration-150 focus-within:border-ink/25">
+        <div className={styles.composer}>
           <input
             ref={fileInputRef}
             type="file"
@@ -380,21 +381,23 @@ export function ChatInput() {
           />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="t-icon-btn h-10 w-10"
+            className={`t-icon-btn h-10 w-10 ${styles.attach}`}
             title={t.chat.attachFile}
             aria-label={t.chat.attachFile}
           >
             <Paperclip className="h-4 w-4" />
+            <span className={styles.attachLabel}>{t.chat.attachFile}</span>
           </button>
           <textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            aria-label={t.chat.placeholder}
             placeholder={t.chat.placeholder}
             rows={1}
             style={{ maxHeight: TEXTAREA_MAX_HEIGHT }}
-            className="min-h-10 flex-1 resize-none bg-transparent py-[9px] text-[15px] leading-[1.45] text-ink outline-none placeholder:text-mute"
+            className="min-h-10 flex-1 bg-transparent text-ink outline-none placeholder:text-mute"
           />
           {isStreaming ? (
             <button
@@ -417,7 +420,7 @@ export function ChatInput() {
             </button>
           )}
         </div>
-        <p className="mt-2.5 text-center text-[11.5px] text-mute">
+        <p className="mt-3 text-center text-xs leading-5 text-mute">
           {t.chat.disclaimer}
         </p>
       </div>

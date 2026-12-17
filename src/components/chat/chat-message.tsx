@@ -142,7 +142,7 @@ export const ChatMessage = memo(function ChatMessage({
     <div className="group relative py-3.5">
       {isUser ? (
         <div className="flex justify-end gap-2.5">
-          <div className="flex min-w-0 max-w-[85%] flex-col items-end">
+          <div className="flex min-w-0 max-w-[85%] flex-col items-end has-[textarea]:w-full">
             {editing ? (
               <div className="w-full rounded-[10px] rounded-tr-[4px] border border-ink/20 bg-ink/[0.05] p-2.5 shadow-[inset_0_1px_0_var(--specular)]">
                 <textarea
@@ -155,11 +155,13 @@ export const ChatMessage = memo(function ChatMessage({
                     }
                     if (e.key === "Escape") setEditing(false);
                   }}
+                  aria-label={t.chat.editMessage}
                   autoFocus
                   rows={Math.min(draft.split("\n").length + 1, 8)}
-                  className="w-full min-w-[240px] resize-none bg-transparent px-1 text-[15px] leading-[1.55] text-ink outline-none"
+                  className="w-full min-w-0 resize-none bg-transparent px-1 text-base leading-[1.55] text-ink outline-none"
                 />
-                <div className="mt-2 flex justify-end gap-1.5">
+                <p className="mt-2 px-1 text-xs leading-5 text-body">{t.chat.editWarning}</p>
+                <div className="mt-2 flex flex-wrap justify-end gap-1.5">
                   <button onClick={() => setEditing(false)} className="t-icon-btn h-8 px-3 text-[13px]">
                     {t.chat.cancelEdit}
                   </button>
@@ -169,28 +171,29 @@ export const ChatMessage = memo(function ChatMessage({
                 </div>
               </div>
             ) : (
-              <div className="rounded-[10px] rounded-tr-[4px] border border-ink/[0.08] bg-ink/[0.09] px-3.5 py-2.5 text-[15px] leading-[1.55] tracking-[-0.006em] text-ink shadow-[inset_0_1px_0_var(--specular)]">
+              <div className="min-w-0 max-w-full rounded-[18px] rounded-tr-[6px] bg-surface-3 px-4 py-2.5 text-base leading-[1.55] tracking-[-0.006em] text-ink [overflow-wrap:anywhere]">
                 <p className="whitespace-pre-wrap break-words">{message.content}</p>
               </div>
             )}
             {!editing && !message.isStreaming && message.content && (
-              <div className="mt-1 flex items-center gap-0.5 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100">
+              <div className="mt-1 flex items-center gap-0.5 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-coarse:opacity-100">
                 <button onClick={startEdit} disabled={busy} className="t-icon-btn h-8 w-8" title={t.chat.editMessage} aria-label={t.chat.editMessage}>
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
           </div>
-          <span className="t-avatar t-avatar-you">{userInitial}</span>
+          <span className="t-avatar t-avatar-you max-sm:hidden">{userInitial}</span>
         </div>
       ) : (
         <div className="flex gap-3">
-          <span className="t-avatar -mt-[3px]">
-            <TomarisMark size={13} />
+          <span className="mt-0.5 hidden text-ink sm:inline-flex">
+            <TomarisMark size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="mb-1.5 flex h-[22px] items-center">
-              <span className="t-label">Tomaris</span>
+            <div className="mb-2 flex min-h-6 items-center gap-2">
+              <TomarisMark size={19} className="sm:hidden" />
+              <span className="text-[14px] font-medium text-ink">Tomaris</span>
             </div>
             {hasReasoning && (
               <div className="mb-3">
@@ -257,7 +260,7 @@ export const ChatMessage = memo(function ChatMessage({
               </div>
             )}
             {!message.isStreaming && message.content && (
-              <div className="-ml-2 mt-2 flex items-center gap-0.5 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100">
+              <div className="-ml-2 mt-2 flex items-center gap-0.5 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-coarse:opacity-100">
                 <button onClick={handleCopy} className="t-icon-btn h-8 w-8" title={t.chat.copy} aria-label={t.chat.copy}>
                   {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>

@@ -508,7 +508,8 @@ body {
    ============================================================ */
 
 .prose-tomaris {
-  font-size: 15px;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
   letter-spacing: -0.006em;
   color: var(--body);
 }

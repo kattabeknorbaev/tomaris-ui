@@ -1,0 +1,137 @@
+.screen {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+/* Keep the decorative backdrop on other routes, away from the transcript. */
+:global(.girih-ground):has(~ main .screen) { display: none; }
+
+.start {
+  background: radial-gradient(ellipse 54% 35% at 50% 47%, color-mix(in srgb, var(--ink) 3%, transparent), transparent), var(--canvas);
+}
+
+/* The same composer stays mounted as the first message arrives. */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 46rem);
+  margin: auto auto 0;
+  padding: 20px 22px 28px;
+  text-align: center;
+}
+
+.welcome h1 {
+  margin-top: 18px;
+  font-size: clamp(30px, 3.5vw, 46px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 17px;
+  color: var(--ink);
+}
+
+.signature::before, .signature::after {
+  content: '';
+  width: min(32%, 144px);
+  height: 31px;
+  background: radial-gradient(circle, var(--body) 1px, transparent 1.3px) center / 5px 5px;
+  mask-image: linear-gradient(to right, transparent, #000);
+  clip-path: polygon(0 46%, 44% 46%, 54% 16%, 64% 46%, 72% 46%, 81% 0, 90% 46%, 100% 46%, 100% 54%, 90% 54%, 81% 100%, 72% 54%, 64% 54%, 54% 84%, 44% 54%, 0 54%);
+}
+
+.signature::after { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .signature svg { animation: settle .65s var(--ease-enter); }
+  .signature::before, .signature::after { animation: reveal .65s ease-out; }
+}
+@keyframes settle { from { transform: rotate(-45deg); } }
+@keyframes reveal { from { opacity: 0; } }
+
+.dock {
+  flex: none;
+  padding: 8px 24px max(16px, env(safe-area-inset-bottom));
+}
+
+.start .dock { margin-bottom: auto; padding-bottom: 10dvh; }
+
+.composer {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 21px;
+  padding: 9px;
+  box-shadow: inset 0 1px 0 var(--specular), 0 10px 30px #0000000a;
+  transition: border-color 150ms;
+}
+.composer:focus-within { border-color: color-mix(in srgb, var(--ink) 34%, transparent); }
+.composer textarea {
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -.012em;
+  padding: 8px 0;
+}
+.attachLabel { display: none; }
+
+.start .composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 24px;
+}
+.start .composer textarea {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  padding: 6px 9px;
+  min-height: 44px;
+}
+.start .attach {
+  justify-self: start;
+  width: auto;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  color: var(--body);
+}
+.start .attachLabel { display: inline; font-size: 13px; }
+
+@media (max-width: 639px) {
+  .dock { padding-inline: 12px; }
+  .start .dock { padding-bottom: 8dvh; }
+  .welcome { padding-bottom: 20px; }
+  .composer { padding: 6px; }
+  .composer button { height: 44px; min-width: 44px; }
+  .start .composer { padding: 10px; gap: 8px; }
+}
+
+@media (max-height: 580px) {
+  .welcome { padding-block: 8px; }
+  .welcome h1 { font-size: 26px; margin: 0; }
+  .signature { display: none; }
+  .start .dock { padding-bottom: 8px; }
+  .start .composer { gap: 4px; }
+}
+
+.start { overflow-y: auto; }
+.start > header { flex: none; }
+.start .welcome { flex: none; }
