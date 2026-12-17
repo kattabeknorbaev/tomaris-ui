@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import EnterpriseClient from "./page-client";
 
 export const metadata: Metadata = {
-  title: "Enterprise — Sovereign Uzbek AI",
-  description:
-    "Sovereign, Uzbek-native AI for banks, government, healthcare, and universities. Hosted in-country — your data never crosses a border. Flat pricing, native quality.",
+  title: "Tomaris for teams",
+  description: "Explore ways to answer support questions in Uzbek and review replies with your team.",
   alternates: { canonical: "/enterprise" },
 };
 

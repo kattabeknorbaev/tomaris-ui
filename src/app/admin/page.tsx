@@ -197,7 +197,7 @@ export default function AdminPage() {
                   <div className="mt-3 text-xs text-muted-foreground">
                     {t.adminPage.latency}:{" "}
                     <span className="font-mono text-ink">
-                      {stats.model.latencyMs !== null ? `${stats.model.latencyMs}ms` : "—"}
+                      {stats.model.latencyMs !== null ? `${stats.model.latencyMs}ms` : "…"}
                     </span>
                   </div>
                 </div>

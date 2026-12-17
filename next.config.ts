@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      { source: "/pricing", destination: "https://tomaris.ai", permanent: true },
+      { source: "/blog/:path*", destination: "https://tomaris.ai/blog", permanent: true },
+      { source: "/about", destination: "https://tomaris.ai/about", permanent: true },
+      { source: "/contact", destination: "https://tomaris.ai/contact", permanent: true },
       // The marketing landing now serves at the root so tomaris.ai is the
       // indexable homepage. Logged-in visitors are forwarded to /app
       // client-side (see LoggedInRedirect). Consolidate the old /home URL

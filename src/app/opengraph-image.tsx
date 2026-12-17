@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Tomaris — The Future of Uzbek AI";
+export const alt = "Tomaris Chat";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -54,7 +54,7 @@ export default function OGImage() {
             textAlign: "center",
           }}
         >
-          The first world-class AI built natively for Uzbek
+          Chat in Uzbek, Russian or English
         </div>
         <div
           style={{
@@ -65,7 +65,7 @@ export default function OGImage() {
             color: "#71717a",
           }}
         >
-          <span style={{ color: "#12b88a" }}>27B parameters</span>
+          <span style={{ color: "#12b88a" }}>Tomaris Chat</span>
           <span>·</span>
           <span>UZ / EN / RU</span>
           <span>·</span>

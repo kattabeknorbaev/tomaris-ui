@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import ApiClient from "./page-client";
 
 export const metadata: Metadata = {
-  title: "API & Pricing",
-  description:
-    "The Tomaris API — Uzbek-native intelligence through an OpenAI-compatible endpoint, hosted in-region. Early-access pricing for developers, businesses, and sovereign deployments.",
+  title: "Tomaris API",
+  description: "Connect your application to Tomaris with an OpenAI-compatible client.",
   alternates: { canonical: "/api" },
 };
 

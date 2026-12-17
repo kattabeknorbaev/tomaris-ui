@@ -98,7 +98,7 @@ has four tracks:
 | Math and logic           | 105 Olympiad-grade problems from Uzbekistan Olympiad archives         |
 
 Scores aren't published: grading long-form Uzbek is partly subjective. More in
-[Why we built our own Uzbek benchmark](https://chat.tomaris.ai/blog/benchmark-results).
+[Why we built our own Uzbek benchmark](https://tomaris.ai/blog).
 
 ## How it works
 

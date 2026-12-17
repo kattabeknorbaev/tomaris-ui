@@ -25,11 +25,11 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Tomaris — The Future of Uzbek AI",
+    default: "Tomaris Chat",
     template: "%s · Tomaris",
   },
   description:
-    "Tomaris is a 27B parameter LLM natively optimized for Uzbek language, culture, and context. Chat with the first world-class AI built for Uzbekistan and Central Asia — in Uzbek, Russian, or English.",
+    "Ask questions, draft replies and read documents in Uzbek, Russian or English.",
   applicationName: "Tomaris",
   authors: [{ name: "Tomaris AI" }],
   creator: "Tomaris AI",
@@ -57,16 +57,16 @@ export const metadata: Metadata = {
     siteName: "Tomaris",
     locale: "en_US",
     alternateLocale: ["uz_UZ", "ru_RU"],
-    title: "Tomaris — The Future of Uzbek AI",
+    title: "Tomaris Chat",
     description:
-      "The first world-class AI built natively for Uzbek language, culture, and context.",
+      "Ask questions, draft replies and read documents in Uzbek, Russian or English.",
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tomaris — The Future of Uzbek AI",
+    title: "Tomaris Chat",
     description:
-      "The first world-class AI built natively for Uzbek language, culture, and context.",
+      "Ask questions, draft replies and read documents in Uzbek, Russian or English.",
   },
   robots: {
     index: true,

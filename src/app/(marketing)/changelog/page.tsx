@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import ChangelogClient from "./page-client";
 
 export const metadata: Metadata = {
-  title: "Release Notes",
-  description:
-    "What's new in Tomaris — the latest features and improvements to the Uzbek-native AI assistant. We ship often, and in the open.",
+  title: "Release notes",
+  description: "Read about changes to Tomaris chat.",
   alternates: { canonical: "/changelog" },
 };
 

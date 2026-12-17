@@ -3,8 +3,7 @@ import SecurityClient from "./page-client";
 
 export const metadata: Metadata = {
   title: "Security",
-  description:
-    "How Tomaris protects your data — encryption, data sovereignty in Uzbekistan, and responsible AI practices.",
+  description: "How to protect your account and manage your chat history.",
   alternates: { canonical: "/security" },
 };
 

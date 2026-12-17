@@ -127,7 +127,7 @@ export default function HelpPage() {
               <h3 className="mt-4 text-lg font-semibold">{t.helpPage.contactTitle}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{t.helpPage.contactDesc}</p>
               <Link
-                href="/contact"
+                href="https://tomaris.ai/contact"
                 className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
               >
                 {t.helpPage.contactCta} →
