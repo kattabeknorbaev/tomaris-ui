@@ -8,6 +8,7 @@ import { useChatStore } from "@/stores/chat-store";
 import { useI18n } from "@/components/shared/i18n-provider";
 import { extractFileText, fileKind, MAX_CHARS_TOTAL } from "@/lib/file-extract";
 import { toast } from "sonner";
+import { ConnectionNotice } from "./connection-notice";
 import styles from "./chat.module.css";
 
 interface Attachment {
@@ -39,9 +40,6 @@ export function ChatInput() {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [apiStatus, setApiStatus] = useState<"idle" | "loading" | "error" | "ok">("idle");
-  // Ref mirror so streamResponse (a stable callback) sees the current status.
-  const apiStatusRef = useRef<typeof apiStatus>("idle");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -59,19 +57,6 @@ export function ChatInput() {
         Math.min(textareaRef.current.scrollHeight, TEXTAREA_MAX_HEIGHT) + "px";
     }
   }, [input]);
-
-  // Check API health on mount (GET hits /v1/models upstream — no generation cost)
-  useEffect(() => {
-    fetch("/api/chat")
-      .then((r) => {
-        apiStatusRef.current = r.ok ? "ok" : "error";
-        setApiStatus(apiStatusRef.current);
-      })
-      .catch(() => {
-        apiStatusRef.current = "error";
-        setApiStatus("error");
-      });
-  }, []);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -146,7 +131,6 @@ export function ChatInput() {
         let fullContent = "";
         let fullReasoning = "";
         let sseDone = false;
-        let ragBackendMissing = false;
 
         while (!sseDone) {
           const { done, value } = await reader.read();
@@ -170,7 +154,6 @@ export function ChatInput() {
               // behind VAST_API_URL lacks the RAG shape — the answer is
               // streaming from raw vLLM, ungrounded and unaudited.
               if (parsed.rag_backend === "missing") {
-                ragBackendMissing = true;
                 patchMessage(chatId, assistantMsgId, { ragBackendMissing: true });
                 continue;
               }
@@ -329,13 +312,7 @@ export function ChatInput() {
   return (
     <div className={styles.dock}>
       <div className="mx-auto max-w-[46rem]">
-        {/* API status indicator */}
-        {apiStatus === "error" && (
-          <div className="mb-3 flex w-fit items-center gap-2 rounded-2xl border border-warning/30 bg-warning/10 px-3 py-1.5 text-[12px] text-warning">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" />
-            {t.chat.demoBanner}
-          </div>
-        )}
+        <ConnectionNotice />
 
         {/* Attachments */}
         {attachments.length > 0 && (
@@ -370,7 +347,7 @@ export function ChatInput() {
           </div>
         )}
 
-        <div className={styles.composer}>
+        <div className={styles.composer} data-streaming={isStreaming}>
           <input
             ref={fileInputRef}
             type="file"
