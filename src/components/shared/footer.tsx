@@ -38,6 +38,7 @@ export function Footer() {
               <li><Link href="/help" className="text-body-sm text-muted-foreground hover:text-ink transition-colors duration-150">{t.footer.helpCenter}</Link></li>
               <li><Link href="/changelog" className="text-body-sm text-muted-foreground hover:text-ink transition-colors duration-150">{t.footer.changelog}</Link></li>
               <li><Link href="/contact" className="text-body-sm text-muted-foreground hover:text-ink transition-colors duration-150">{t.footer.contact}</Link></li>
+              <li><a href="https://tomaris.ai" className="text-body-sm text-muted-foreground hover:text-ink transition-colors duration-150">tomaris.ai</a></li>
             </ul>
           </div>
           <div>
