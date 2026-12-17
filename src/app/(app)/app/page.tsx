@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { TomarisMark } from "@/components/shared/tomaris-mark";
+import styles from "@/components/chat/chat.module.css";
 import { useCallback, useEffect, useRef } from "react";
 import { orderTranscript } from "@/lib/message-order";
 
@@ -89,13 +89,12 @@ export default function AppPage() {
   const streaming = messages.some((m) => m.isStreaming);
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className={cn(styles.screen, !hasMessages && styles.start)}>
       <header className={cn("flex h-16 shrink-0 items-center justify-between gap-3 px-4 md:px-6", !sidebarOpen && "pl-16 md:pl-6")}>
-        <span className="t-chip max-[359px]:hidden">
-          <TomarisMark size={11} className="text-ink" />
-          Tomaris 27B
+        <span className="text-[15px] font-medium tracking-[-0.025em] text-ink max-[359px]:hidden">
+          Tomaris <span className="ml-1 font-mono text-xs font-normal text-mute">27B</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
@@ -116,8 +115,6 @@ export default function AppPage() {
           </div>
         </div>
       ) : (
-        // No chat selected or an empty chat — either way, the welcome surface
-        // (greeting + suggested prompts). Sending a message creates the chat.
         <WelcomeScreen />
       )}
 
