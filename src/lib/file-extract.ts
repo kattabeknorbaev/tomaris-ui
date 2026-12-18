@@ -10,7 +10,7 @@
  *     document intelligence, not vision: it reads printed text, not scenes.
  */
 
-// Per-file and per-message caps keep us safely inside the model's context.
+// Character limits are a client guard. The backend checks the token budget.
 export const MAX_CHARS_PER_FILE = 12_000;
 export const MAX_CHARS_TOTAL = 24_000;
 
@@ -39,12 +39,13 @@ async function extractPdf(file: File): Promise<string> {
 
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   let out = "";
-  for (let i = 1; i <= doc.numPages && out.length < MAX_CHARS_PER_FILE; i++) {
+  for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
     const pageText = content.items
       .map((item) => ("str" in item ? item.str : ""))
       .join(" ");
+    if (out.length + pageText.length > MAX_CHARS_PER_FILE) throw new Error("file-too-long");
     out += pageText + "\n";
   }
   return out;
@@ -65,7 +66,7 @@ async function extractImageOcr(file: File): Promise<string> {
   }
 }
 
-/** Extract readable text from a file, truncated to MAX_CHARS_PER_FILE. */
+/** Extract readable text from a file, rejecting incomplete input. */
 export async function extractFileText(file: File): Promise<string> {
   const kind = fileKind(file);
   let text: string;
@@ -79,7 +80,12 @@ export async function extractFileText(file: File): Promise<string> {
   // An image that yielded nothing is a distinct, honest outcome — not a failure.
   if (kind === "image" && !text) throw new Error("no-text");
   if (text.length > MAX_CHARS_PER_FILE) {
-    text = text.slice(0, MAX_CHARS_PER_FILE) + "\n…[file truncated]";
+    throw new Error("file-too-long");
   }
   return text;
+}
+
+export function joinFiles(files: { name: string; text: string | null }[]) {
+  const text = files.map((file) => `--- ${file.name} ---\n${file.text ?? ""}`).join("\n\n");
+  return text.length > MAX_CHARS_TOTAL ? null : text;
 }

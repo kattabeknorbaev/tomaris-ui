@@ -163,7 +163,7 @@ export const useChatStore = create<ChatState>()(
           }),
         }));
         if (get().ownerId) {
-          apiSaveMessage(chatId, msg);
+          if (!msg.isStreaming) apiSaveMessage(chatId, msg);
           if (titleChanged) {
             const chat = get().chats.find((c) => c.id === chatId);
             if (chat) apiRenameChat(chatId, chat.title);
@@ -207,7 +207,8 @@ export const useChatStore = create<ChatState>()(
             removedIds = chat.messages.slice(idx + 1).map((m) => m.id);
             const messages = chat.messages.slice(0, idx + 1).map((m, i) =>
               i === idx
-                ? { ...m, content: "", reasoning: undefined, isStreaming: true }
+                ? { ...m, content: "", reasoning: undefined, citations: undefined, retrievalMode: undefined,
+                    ragBackendMissing: false, failed: false, isStreaming: true }
                 : m
             );
             return { ...chat, messages, updatedAt: now() };
@@ -293,7 +294,9 @@ export const useChatStore = create<ChatState>()(
         };
       },
       partialize: (state) => ({
-        chats: state.chats,
+        chats: state.chats.map((chat) => ({
+          ...chat, messages: chat.messages.filter((m) => !m.failed && !m.isStreaming),
+        })),
         activeChatId: state.activeChatId,
         sidebarOpen: state.sidebarOpen,
         ownerId: state.ownerId,
