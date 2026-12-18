@@ -3,10 +3,11 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { ArrowUp, Paperclip, Square, X, FileText, Loader2, File, Image as ImageIcon } from "lucide-react";
 import { generateId } from "@/lib/utils";
+import { readAnswer } from "@/lib/chat-transport";
 import { orderTranscript } from "@/lib/message-order";
 import { useChatStore } from "@/stores/chat-store";
 import { useI18n } from "@/components/shared/i18n-provider";
-import { extractFileText, fileKind, MAX_CHARS_TOTAL } from "@/lib/file-extract";
+import { extractFileText, fileKind, joinFiles } from "@/lib/file-extract";
 import { toast } from "sonner";
 import { ConnectionNotice } from "./connection-notice";
 import styles from "./chat.module.css";
@@ -20,6 +21,7 @@ interface Attachment {
   kind: "text" | "pdf" | "image";
   /** Extracted text — null while reading. */
   text: string | null;
+  error?: string;
 }
 
 
@@ -43,12 +45,13 @@ export function ChatInput() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const stoppedRef = useRef(false);
   const activeChatId = useChatStore((s) => s.activeChatId);
   const addMessage = useChatStore((s) => s.addMessage);
   const createChat = useChatStore((s) => s.createChat);
   const patchMessage = useChatStore((s) => s.patchMessage);
   const { t } = useI18n();
+  const fileText = joinFiles(attachments);
+  const fileError = attachments.find((a) => a.error)?.error || (fileText === null ? t.chat.filesTooLong : "");
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -83,8 +86,10 @@ export function ChatInput() {
         })
         .catch((err: unknown) => {
           const noText = err instanceof Error && err.message === "no-text";
-          toast.error(kind === "image" && noText ? t.chat.imageNoText : t.chat.fileReadError);
-          setAttachments((prev) => prev.filter((a) => a.id !== id));
+          const reason = err instanceof Error && err.message === "file-too-long"
+            ? t.chat.filesTooLong
+            : kind === "image" && noText ? t.chat.imageNoText : t.chat.fileReadError;
+          setAttachments((prev) => prev.map((a) => a.id === id ? { ...a, error: file.name + " · " + reason } : a));
         });
     }
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -99,7 +104,7 @@ export function ChatInput() {
       const state = useChatStore.getState();
       const chat = state.chats.find((c) => c.id === chatId);
       const apiMessages = orderTranscript(chat?.messages || [])
-        .filter((m) => m.id !== assistantMsgId && !m.isStreaming)
+        .filter((m) => m.id !== assistantMsgId && !m.isStreaming && !m.failed && m.content.trim())
         .map((m) => ({
           role: m.role,
           // Attached-file text rides along invisibly so the model can read it.
@@ -108,121 +113,36 @@ export function ChatInput() {
             : m.content,
         }));
 
-      // "real" (incl. user-stopped partials) gets persisted to the account;
-      // error placeholders never do.
-      let outcome: "real" | "error" = "real";
-      stoppedRef.current = false;
+      const controller = new AbortController();
+      abortRef.current = controller;
       try {
-        abortRef.current = new AbortController();
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ messages: apiMessages }),
-          signal: abortRef.current.signal,
+          signal: controller.signal,
         });
-
-        if (!res.ok) throw new Error(`API error: ${res.status}`);
-
-        const reader = res.body?.getReader();
-        if (!reader) throw new Error("No reader available");
-
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let fullContent = "";
-        let fullReasoning = "";
-        let sseDone = false;
-
-        while (!sseDone) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            const data = line.slice(6).trim();
-            if (data === "[DONE]") {
-              sseDone = true;
-              break;
-            }
-
-            try {
-              const parsed = JSON.parse(data);
-              // Review #1 §4: the route prepends this frame when /health
-              // behind VAST_API_URL lacks the RAG shape — the answer is
-              // streaming from raw vLLM, ungrounded and unaudited.
-              if (parsed.rag_backend === "missing") {
-                patchMessage(chatId, assistantMsgId, { ragBackendMissing: true });
-                continue;
-              }
-              const delta = parsed.choices?.[0]?.delta || {};
-              // Different vLLM builds emit `reasoning` or `reasoning_content` — keep both.
-              const reasoningChunk = delta.reasoning_content || delta.reasoning || "";
-              const token = delta.content || "";
-              if (reasoningChunk) {
-                fullReasoning += reasoningChunk;
-                patchMessage(chatId, assistantMsgId, { reasoning: fullReasoning });
-              }
-              if (token) {
-                fullContent += token;
-                patchMessage(chatId, assistantMsgId, { content: fullContent });
-              }
-              // The final frame carries the audited statute list and which
-              // path produced the answer. Both were parsed and dropped before,
-              // so the one thing that makes this a legal tool rather than a
-              // chatbot never reached the screen.
-              if (Array.isArray(parsed.citations) && parsed.citations.length) {
-                patchMessage(chatId, assistantMsgId, { citations: parsed.citations });
-              }
-              if (typeof parsed.retrieval_mode === "string") {
-                patchMessage(chatId, assistantMsgId, {
-                  retrievalMode: parsed.retrieval_mode,
-                });
-              }
-            } catch {}
-          }
-        }
-
-        // Hobby kills the function at 60s. That often closes the pipe
-        // without [DONE] and without throwing — an empty bubble, not an error.
-        if (!sseDone && !fullContent && !fullReasoning) {
-          throw new Error("upstream stream closed before first token");
-        }
-      } catch (err: unknown) {
-        // User pressed Stop — keep whatever streamed as a real partial reply.
-        if (err instanceof Error && err.name === "AbortError") {
-          // outcome stays "real"
+        if (!res.ok) throw new Error(res.status === 413 ? "context_length" : "upstream");
+        await readAnswer(res, (patch) => patchMessage(chatId, assistantMsgId, patch));
+        patchMessage(chatId, assistantMsgId, { isStreaming: false });
+        useChatStore.getState().saveMessage(chatId, assistantMsgId);
+      } catch (err) {
+        const partial = useChatStore.getState().chats.find((c) => c.id === chatId)
+          ?.messages.find((m) => m.id === assistantMsgId)?.content;
+        if (controller.signal.aborted && partial?.trim()) {
+          patchMessage(chatId, assistantMsgId, { isStreaming: false });
+          useChatStore.getState().saveMessage(chatId, assistantMsgId);
         } else {
-          // Always a real error. There used to be a branch here that played a
-          // canned MOCK_RESPONSES reply whenever the health check had failed at
-          // mount -- and that check ran once, in a `[]` effect, so a tab opened
-          // while the backend was down stayed latched for its whole life and
-          // faked every later answer, typed out char-by-char so it looked real.
-          // The canned text also advertised "Kod yozish - Python, JavaScript",
-          // which this product does not do. Never fake an answer.
-          console.error("chat request failed:", err);
-          outcome = "error";
-          patchMessage(chatId, assistantMsgId, { content: t.chat.sendError });
+          const tooLong = err instanceof Error && err.message === "context_length";
+          patchMessage(chatId, assistantMsgId, {
+            content: tooLong ? t.chat.contextTooLong : controller.signal.aborted ? t.chat.stopped : t.chat.sendError,
+            isStreaming: false, failed: true, citations: undefined, ragBackendMissing: false,
+          });
         }
       } finally {
-        setIsStreaming(false);
-        patchMessage(chatId, assistantMsgId, { isStreaming: false });
-        // Persist only genuine model output to the account.
-        //
-        // "real" covers a user-stopped partial, which is worth keeping -- but
-        // Stop pressed BEFORE the first token leaves an assistant row with no
-        // content at all. That row is saved to the server, comes back on every
-        // reload, and is replayed into the model as conversation history
-        // forever. Require something to actually be in it.
-        const saved = useChatStore
-          .getState()
-          .chats.find((c) => c.id === chatId)
-          ?.messages.find((m) => m.id === assistantMsgId);
-        const hasSubstance = !!(saved?.content?.trim() || saved?.reasoning?.trim());
-        if (outcome === "real" && hasSubstance) {
-          useChatStore.getState().saveMessage(chatId, assistantMsgId);
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          setIsStreaming(false);
         }
       }
     },
@@ -235,7 +155,7 @@ export function ChatInput() {
     (text: string) => {
       const trimmed = text.trim();
       const hasContent = trimmed || attachments.length > 0;
-      if (!hasContent || isStreaming) return;
+      if (!hasContent || isStreaming || fileError || fileText === null) return;
       if (attachments.some((a) => a.text === null)) {
         toast.info(t.chat.fileReading);
         return;
@@ -245,17 +165,12 @@ export function ChatInput() {
       if (!chatId) chatId = createChat();
 
       let messageContent = trimmed;
-      let fileText: string | undefined;
       if (attachments.length > 0) {
         const fileList = attachments.map((a) => `📎 ${a.name} (${formatSize(a.size)})`).join("\n");
         messageContent = messageContent ? `${messageContent}\n\n${fileList}` : fileList;
-        fileText = attachments
-          .map((a) => `--- ${a.name} ---\n${a.text}`)
-          .join("\n\n")
-          .slice(0, MAX_CHARS_TOTAL);
       }
 
-      addMessage(chatId, { role: "user", content: messageContent, fileText });
+      addMessage(chatId, { role: "user", content: messageContent, fileText: fileText || undefined });
       const assistantMsgId = addMessage(chatId, {
         role: "assistant",
         content: "",
@@ -266,7 +181,7 @@ export function ChatInput() {
       setIsStreaming(true);
       streamResponse(chatId, assistantMsgId);
     },
-    [attachments, isStreaming, activeChatId, addMessage, createChat, streamResponse, t]
+    [attachments, fileText, fileError, isStreaming, activeChatId, addMessage, createChat, streamResponse, t]
   );
 
   const handleSend = useCallback(() => sendText(input), [sendText, input]);
@@ -305,8 +220,7 @@ export function ChatInput() {
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
-    stoppedRef.current = true;
-    setIsStreaming(false);
+
   }, []);
 
   return (
@@ -319,7 +233,7 @@ export function ChatInput() {
           <div className="mb-2.5 flex flex-wrap gap-2">
             {attachments.map((att) => {
               const Icon = att.kind === "image" ? ImageIcon : getFileIcon(att.type);
-              const reading = att.text === null;
+              const reading = att.text === null && !att.error;
               return (
                 <div
                   key={att.id}
@@ -347,6 +261,7 @@ export function ChatInput() {
           </div>
         )}
 
+        {fileError && <p role="alert" className="mb-2 break-words text-sm text-body">{fileError}</p>}
         <div className={styles.composer} data-streaming={isStreaming}>
           <input
             ref={fileInputRef}
@@ -388,7 +303,7 @@ export function ChatInput() {
           ) : (
             <button
               onClick={handleSend}
-              disabled={!input.trim() && attachments.length === 0}
+              disabled={!!fileError || (!input.trim() && attachments.length === 0)}
               className="t-btn-primary h-10 w-10 shrink-0 disabled:!opacity-25"
               title={t.chat.send}
               aria-label={t.chat.send}

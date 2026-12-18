@@ -232,6 +232,16 @@ export const ChatMessage = memo(function ChatMessage({
                 <div className="t-label mb-2">{t.chat.sources}</div>
                 <div className="flex flex-wrap gap-2">
                   {message.citations.map((c, i) => {
+                    if (c.code === "document" && c.excerpt) {
+                      return (
+                        <details key={`document-${c.article}-${i}`} className="w-full text-sm text-body">
+                          <summary className="cursor-pointer font-mono text-xs text-ink">[{c.article}]</summary>
+                          <blockquote className="mt-2 whitespace-pre-wrap break-words border-l border-hairline pl-3">
+                            {c.excerpt}
+                          </blockquote>
+                        </details>
+                      );
+                    }
                     const label = `${shortCodeName(c.code_title, c.code)} ${c.article}`;
                     const chip = (
                       <span className="inline-flex items-center gap-2.5 rounded-lg border border-hairline bg-surface-3 bg-linear-to-b from-ink/[0.03] to-transparent px-3 py-2 text-[12.5px] text-body shadow-[inset_0_1px_0_var(--specular)] transition-colors duration-150 group-hover/cite:border-hairline-soft group-hover/cite:text-ink">

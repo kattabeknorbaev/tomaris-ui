@@ -15,6 +15,8 @@ export interface Citation {
   article: string;
   /** lex.uz document id, when the corpus recorded one. */
   lex_uz?: string;
+  /** Original line from a document supplied in this chat. */
+  excerpt?: string;
 }
 
 /** Which path produced the answer — see the backend's retrieval_mode. */
@@ -41,6 +43,7 @@ export interface Message {
   /** ISO 8601 — stored as string so it survives localStorage persistence. */
   timestamp: string;
   isStreaming?: boolean;
+  failed?: boolean;
 }
 
 export interface Chat {
